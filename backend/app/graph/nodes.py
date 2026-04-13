@@ -21,6 +21,7 @@ Return a JSON object with:
     "refinement"    — user wants to modify an existing itinerary
     "clarification" — user is answering a question you previously asked
     "off_topic"     — message is unrelated to travel
+    "weather_query" — user is asking about weather at a location
     "undecided"     — user wants to travel but genuinely does not know where to go
                       (e.g. "I don't know where to go", "surprise me", "help me decide",
                        "I have no idea where to travel", "what are good destinations?")
@@ -164,5 +165,6 @@ def route_intent(state: TravelState) -> str:
         "off_topic":          "handle_off_topic",
         "undecided":          "start_interview",
         "interview_response": "continue_interview",
+        "weather_query":      "handle_weather",
     }
     return routes.get(intent, "generate_itinerary")
