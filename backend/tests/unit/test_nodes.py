@@ -171,6 +171,9 @@ class TestRouteIntent:
         ("clarification", "generate_itinerary"),
         ("refinement", "refine_itinerary"),
         ("off_topic", "handle_off_topic"),
+        ("undecided", "start_interview"),
+        ("interview_response", "continue_interview"),
+        ("weather_query", "handle_weather"),
     ])
     def test_routes_correctly(self, intent, expected_node):
         state = make_state(intent=intent)

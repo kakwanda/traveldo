@@ -4,6 +4,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from .state import TravelState
 from .nodes import classify_intent, generate_itinerary, refine_itinerary, handle_off_topic, route_intent
 from .interviewer_nodes import start_interview, continue_interview
+from .weather_nodes import handle_weather
 
 _graph = None
 
@@ -22,6 +23,7 @@ def get_graph():
     builder.add_node("handle_off_topic", handle_off_topic)
     builder.add_node("start_interview", start_interview)
     builder.add_node("continue_interview", continue_interview)
+    builder.add_node("handle_weather", handle_weather)
 
     builder.set_entry_point("classify_intent")
 
@@ -34,6 +36,7 @@ def get_graph():
             "handle_off_topic":   "handle_off_topic",
             "start_interview":    "start_interview",
             "continue_interview": "continue_interview",
+            "handle_weather":     "handle_weather",
         },
     )
 
@@ -42,6 +45,7 @@ def get_graph():
     builder.add_edge("handle_off_topic", END)
     builder.add_edge("start_interview", END)
     builder.add_edge("continue_interview", END)
+    builder.add_edge("handle_weather", END)
 
     memory = MemorySaver()
     _graph = builder.compile(checkpointer=memory)

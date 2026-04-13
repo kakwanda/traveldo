@@ -30,6 +30,9 @@ class TestGetGraph:
         assert "generate_itinerary" in node_names
         assert "refine_itinerary" in node_names
         assert "handle_off_topic" in node_names
+        assert "start_interview" in node_names
+        assert "continue_interview" in node_names
+        assert "handle_weather" in node_names
 
     def test_graph_entry_point_is_classify(self):
         graph = get_graph()
