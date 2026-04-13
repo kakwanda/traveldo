@@ -1,0 +1,156 @@
+/* ─── Shell container ────────────────────────────────────────────────────────── */
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 860px;
+  margin: 0 auto;
+  background: var(--bg-primary);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+/* ─── Title bar ──────────────────────────────────────────────────────────────── */
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.5rem 1rem;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dot {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.title {
+  flex: 1;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.resetBtn {
+  background: none;
+  border: 1px solid var(--bg-elevated);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.resetBtn:hover {
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+/* ─── ASCII Banner ───────────────────────────────────────────────────────────── */
+.banner {
+  padding: 1rem 1rem 0;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.banner pre {
+  color: var(--text-accent);
+  font-size: clamp(0.3rem, 1vw, 0.55rem);
+  line-height: 1.3;
+  white-space: pre;
+  overflow: hidden;
+}
+
+.version {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  padding-top: 4px;
+  padding-left: 2px;
+}
+
+/* ─── Message list ───────────────────────────────────────────────────────────── */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.5rem 0;
+  scroll-behavior: smooth;
+}
+
+.messages:focus {
+  outline: none;
+}
+
+.messages:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: -2px;
+}
+
+/* ─── Thinking indicator (before first token) ────────────────────────────────── */
+.thinking {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.5rem 1rem;
+}
+
+.thinkingPrefix {
+  color: var(--text-accent);
+  font-weight: 700;
+}
+
+/* ─── Footer ─────────────────────────────────────────────────────────────────── */
+.footer {
+  flex-shrink: 0;
+}
+
+.hint {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 4px 1rem 6px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  letter-spacing: 0.03em;
+}
+
+/* ─── Responsive ─────────────────────────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .shell {
+    border-left: none;
+    border-right: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .banner pre {
+    font-size: 0.28rem;
+  }
+
+  .title {
+    display: none;
+  }
+
+  .hint {
+    display: none;
+  }
+}

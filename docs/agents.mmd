@@ -1,0 +1,125 @@
+%%{init: {"theme": "dark", "themeVariables": {"primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#4ade80", "lineColor": "#94a3b8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155"}}}%%
+
+flowchart TD
+
+    %% ── Styles ────────────────────────────────────────────────────────────────
+    classDef io         fill:#0f172a,stroke:#4ade80,color:#4ade80,font-weight:bold
+    classDef classifier fill:#1e293b,stroke:#4ade80,color:#e2e8f0
+    classDef main       fill:#1e293b,stroke:#94a3b8,color:#e2e8f0
+    classDef interviewer fill:#172554,stroke:#93c5fd,color:#e2e8f0
+    classDef terminal   fill:#0f172a,stroke:#e2e8f0,color:#e2e8f0,font-weight:bold
+
+    %% ── I/O ───────────────────────────────────────────────────────────────────
+    USER(["USER MESSAGE\nPOST /api/chat/stream"]):::io
+    RESPONSE(["STREAMED RESPONSE\nSSE token-by-token to UI"]):::terminal
+
+    %% ── Entry ─────────────────────────────────────────────────────────────────
+    USER --> CI
+
+    %% ── Classifier ────────────────────────────────────────────────────────────
+    CI["classify_intent
+    ───────────────────────────────
+    Calls Claude to classify the message.
+    Extracts travel preferences into state.
+
+    Intents detected:
+      new_request · clarification
+      refinement  · off_topic
+      undecided   · interview_response
+
+    Short-circuits to interview_response
+    without an LLM call when
+    interview_active = true."]:::classifier
+
+    %% ── Routing edges ─────────────────────────────────────────────────────────
+    CI -->|"new_request\nor clarification"| GI
+    CI -->|"refinement"| RI
+    CI -->|"off_topic"| OT
+    CI -->|"undecided"| SI
+    CI -->|"interview_response\n[ interview_active = true ]"| CONT
+
+    %% ── Interviewer Agent subgraph ────────────────────────────────────────────
+    subgraph INTERVIEWER ["✦  INTERVIEWER AGENT"]
+        direction TB
+
+        SI["start_interview
+        ───────────────────────────────
+        Triggered when the user doesn't
+        know where they want to travel.
+
+        Emits activation banner:
+          STARTING THE INTERVIEWER AGENT
+
+        Sets interview_active = true.
+        Asks the first discovery question.
+
+        Topics covered across ≤5 turns:
+          1. Travel style
+          2. Trip duration
+          3. Climate / environment
+          4. Travel companions
+          5. Budget level"]:::interviewer
+
+        CONT["continue_interview
+        ───────────────────────────────
+        Receives each user answer in turn.
+        Asks the next unanswered question.
+
+        When all topics are covered:
+          • Presents 5 destination options
+            matched to the traveler profile
+          • Embeds [INTERVIEW_COMPLETE]
+            signal (stripped before display)
+          • Sets interview_active = false
+
+        After this node the user picks a
+        destination and the main graph
+        resumes on the next turn."]:::interviewer
+    end
+
+    %% ── Main Traveldo nodes ───────────────────────────────────────────────────
+    GI["generate_itinerary
+    ───────────────────────────────
+    Checks for destination + duration.
+    If missing → asks one clarifying
+    question and sets needs_clarification.
+
+    When complete:
+      • Day-by-day breakdown
+      • Morning / afternoon / evening
+      • Transport tips & local customs
+      • Accessibility considerations"]:::main
+
+    RI["refine_itinerary
+    ───────────────────────────────
+    User wants to change an existing
+    itinerary (add days, swap activities,
+    change pace, etc.).
+
+    Receives the prior itinerary from
+    state and applies requested edits."]:::main
+
+    OT["handle_off_topic
+    ───────────────────────────────
+    Message is not travel-related.
+    Returns a short redirect — no
+    LLM call needed."]:::main
+
+    %% ── All nodes converge on response ───────────────────────────────────────
+    GI   --> RESPONSE
+    RI   --> RESPONSE
+    OT   --> RESPONSE
+    SI   --> RESPONSE
+    CONT --> RESPONSE
+
+    %% ── State annotation (note) ───────────────────────────────────────────────
+    STATE["TravelState  [ shared across all nodes ]
+    ─────────────────────────────────────────────────
+    messages           — full conversation history  (LangGraph add_messages)
+    intent             — last classified intent string
+    preferences        — destination · duration · budget · interests · group_size · dates
+    itinerary          — last generated or refined itinerary text
+    needs_clarification — true when more info is required before generating
+    interview_active   — true while the Interviewer Agent owns the conversation"]
+
+    style STATE fill:#0f172a,stroke:#334155,color:#64748b,font-size:12px
